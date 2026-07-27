@@ -48,6 +48,34 @@ const promptTemplate = [
   "Resume text:\n{{RESUME_TEXT}}",
 ].join("\n");
 
+const jsonSchemaResponse = {
+  type: "OBJECT",
+  properties: {
+    score: { type: "INTEGER" },
+    verdict: { type: "STRING" },
+    summary: { type: "STRING" },
+    strengths: { type: "ARRAY", items: { type: "STRING" } },
+    gaps: { type: "ARRAY", items: { type: "STRING" } },
+    actionItems: { type: "ARRAY", items: { type: "STRING" } },
+    keywordCoverage: { type: "STRING" },
+    atsReadiness: { type: "STRING" },
+    interviewRisk: { type: "STRING" },
+    tailoredHeadline: { type: "STRING" },
+  },
+  required: [
+    "score",
+    "verdict",
+    "summary",
+    "strengths",
+    "gaps",
+    "actionItems",
+    "keywordCoverage",
+    "atsReadiness",
+    "interviewRisk",
+    "tailoredHeadline",
+  ],
+};
+
 function sleep(milliseconds: number) {
   return new Promise((resolve) => {
     setTimeout(resolve, milliseconds);
@@ -101,9 +129,10 @@ async function callGemini(model: string, apiKey: string, prompt: string) {
           },
         ],
         generationConfig: {
-          temperature: 0,
-          maxOutputTokens: 2048,
+          temperature: 0.1,
+          maxOutputTokens: 4096, // Increase this! 2048 causes text truncation errors
           responseMimeType: "application/json",
+          responseSchema: jsonSchemaResponse, // Direct engine enforcement
         },
       }),
     });
