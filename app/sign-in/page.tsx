@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 
+import { createClient } from "@/utils/supabase/client";
+
 export default function SignInPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -12,26 +14,26 @@ export default function SignInPage() {
     setError(null);
 
     try {
-      const response = await fetch("/api/auth/sign-in", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
+      const supabase = createClient();
+      const next = new URLSearchParams(window.location.search).get("next") ?? "/";
+      const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
+
+      const { data, error: signInError } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo,
         },
-        body: JSON.stringify({
-          next: new URLSearchParams(window.location.search).get("next") ?? "/",
-        }),
       });
 
-      const payload = (await response.json()) as {
-        url?: string;
-        error?: string;
-      };
-
-      if (!response.ok || !payload.url) {
-        throw new Error(payload.error ?? "Unable to start Google sign-in.");
+      if (signInError) {
+        throw signInError;
       }
 
-      window.location.href = payload.url;
+      if (!data.url) {
+        throw new Error("Unable to start Google sign-in.");
+      }
+
+      window.location.href = data.url;
     } catch (requestError) {
       setError(
         requestError instanceof Error

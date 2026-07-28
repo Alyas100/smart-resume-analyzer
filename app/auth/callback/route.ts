@@ -1,10 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+import { supabaseKey, supabaseUrl } from "@/utils/supabase/config";
 import { getRedirectOrigin } from "@/utils/site-url";
-
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
 export async function GET(request: NextRequest) {
   const requestUrl = new URL(request.url);
@@ -24,7 +22,7 @@ export async function GET(request: NextRequest) {
   const redirectTo = `${origin}${next}`;
   let response = NextResponse.redirect(redirectTo);
 
-  const supabase = createServerClient(supabaseUrl!, supabaseKey!, {
+  const supabase = createServerClient(supabaseUrl, supabaseKey, {
     cookies: {
       getAll() {
         return request.cookies.getAll();
