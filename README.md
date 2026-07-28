@@ -14,6 +14,8 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your_supabase_publishable_key
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ```
 
+`NEXT_PUBLIC_SITE_URL` should match your deployed URL (for example `https://your-app.vercel.app`). If unset in production, the app derives the URL from request headers, but you must still add `{SITE_URL}/auth/callback` to **Supabase → Authentication → URL Configuration → Redirect URLs**.
+
 ## Supabase History Setup
 
 The app stores analysis history in Supabase through `app/api/history/route.ts`.
